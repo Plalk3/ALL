@@ -1,0 +1,358 @@
+
+<div class="flex flex-col h-screen overflow-hidden bg-gray-50 font-['Cairo']" dir="rtl">
+  
+  @if (viewMode() === 'LIST') {
+    <!-- Header / Toolbar -->
+    <header class="bg-white border-b border-gray-200 shadow-sm z-30 shrink-0">
+      <div class="mx-auto px-4 py-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <div class="flex items-center gap-6">
+            <h1 class="text-2xl font-black text-slate-800 hidden lg:block">جدول الورديات</h1>
+            
+            <div class="flex items-center bg-gray-100 rounded-lg p-1 border border-gray-200">
+              <button (click)="prevMonth()" class="p-2 hover:bg-white hover:shadow-sm rounded-md transition text-gray-600" title="الشهر السابق">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+              </button>
+              <span class="w-40 text-center font-bold text-lg text-slate-700 select-none">
+                {{ currentDate() | date:'MMMM yyyy':'':'ar-EG' }}
+              </span>
+              <button (click)="nextMonth()" class="p-2 hover:bg-white hover:shadow-sm rounded-md transition text-gray-600" title="الشهر القادم">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 flex-1 justify-end">
+             <div class="flex items-center gap-2 border-r pr-3 border-gray-200">
+              <label class="text-xs font-bold text-gray-400">ترتيب:</label>
+              <select (change)="setSortBy($event)" class="py-1.5 px-2 bg-gray-100 border-none rounded-lg text-sm font-bold text-slate-700 outline-none cursor-pointer">
+                <option value="default">افتراضي</option>
+                <option value="name">الاسم</option>
+                <option value="code">الكود</option>
+                <option value="category">القطاع</option>
+              </select>
+              <button (click)="toggleSortDirection()" class="p-2 bg-gray-100 hover:bg-gray-200 rounded-md">
+                @if(sortDirection() === 'asc') { <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg> }
+                @else { <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h9m5-1v12m0 0l-4-4m4 4l4-4" /></svg> }
+              </button>
+            </div>
+            
+            <button (click)="toggleSummaryColumns()" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-black transition">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z" /></svg>
+              <span>{{ showSummaryColumns() ? 'إخفاء الملخص' : 'إظهار الملخص' }}</span>
+            </button>
+
+            <button (click)="openAddModal()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-black transition shadow-lg shadow-blue-200">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+              إضافة سائق
+            </button>
+
+            <button (click)="exportToExcel()" class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-black transition shadow-lg shadow-green-200">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+              تصدير
+            </button>
+
+             <button (click)="showCode()" class="p-2 text-slate-400 hover:text-indigo-600 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 15" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-auto custom-scrollbar relative">
+      <table class="w-full border-collapse text-sm text-right min-w-max">
+        <thead class="bg-gray-800 text-white sticky top-0 z-40 shadow-md">
+          <tr class="text-[10px] uppercase font-black tracking-tighter">
+            <th class="sticky right-0 z-50 bg-gray-800 p-4 border-b border-gray-700 w-12 text-center">#</th>
+            <th class="sticky right-12 z-50 bg-gray-800 p-4 border-b border-gray-700 min-w-[280px] sticky-name-shadow">الاسم الكامل</th>
+            <th class="p-4 border-b border-gray-700 w-24">الكود</th>
+            <th class="p-4 border-b border-gray-700 w-24">القطاع</th>
+            <th class="p-4 border-b border-gray-700 w-32">الوظيفة</th>
+            
+            @if (showSummaryColumns()) {
+              <th class="p-4 border-b border-gray-700 bg-emerald-900/40 text-center w-20">التمام</th>
+              <th class="p-4 border-b border-gray-700 bg-blue-900/40 text-center w-20">البدلات</th>
+              <th class="p-4 border-b border-gray-700 bg-yellow-900/40 text-center w-20">السنوي</th>
+              <th class="p-4 border-b border-gray-700 bg-black/40 text-center w-20">مرضي</th>
+              <th class="p-4 border-b border-gray-700 bg-red-900/40 text-center w-20">غياب</th>
+            }
+
+            @for (day of daysInMonth(); track day.fullDateStr) {
+              <th [class.bg-red-900]="day.isWeekend" class="p-1 border-b border-gray-700 min-w-[45px] text-center border-l border-gray-700">
+                <div class="text-[8px] opacity-60 mb-0.5">{{ day.dayName }}</div>
+                <div class="text-xs font-black">{{ day.dayNumber }}</div>
+              </th>
+            }
+          </tr>
+        </thead>
+        
+        <tbody class="divide-y divide-gray-100 bg-white">
+          @for (emp of sortedEmployees(); track emp.id; let i = $index) {
+            <tr class="hover:bg-blue-50/50 transition-colors group" [class.bg-gray-100]="isSupervisor(emp)">
+              <td class="sticky right-0 z-30 bg-inherit p-3 text-center text-gray-400 font-mono text-xs border-b border-gray-100">{{ i + 1 }}</td>
+              <td class="sticky right-12 z-30 bg-inherit p-3 border-b border-gray-100 sticky-name-shadow flex items-center justify-between gap-3 h-14">
+                <div class="flex items-center gap-3 truncate">
+                  <img [src]="emp.photoUrl || 'https://i.pravatar.cc/40?u='+emp.id" class="w-9 h-9 rounded-lg object-cover border border-gray-200">
+                  <span (click)="openDetails(emp)" class="font-bold text-slate-800 cursor-pointer hover:text-blue-600 truncate">{{ emp.name }}</span>
+                </div>
+                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button (click)="openEditModal(emp, $event)" class="p-1.5 text-blue-500 hover:bg-blue-50 rounded-md"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></button>
+                  <button (click)="deleteEmployee(emp.id, $event)" class="p-1.5 text-red-500 hover:bg-red-50 rounded-md"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg></button>
+                </div>
+              </td>
+              <td class="p-3 text-gray-500 font-mono text-xs border-b border-gray-100 text-center">{{ emp.code }}</td>
+              <td class="p-3 text-gray-500 text-xs border-b border-gray-100 text-center">{{ emp.category }}</td>
+              <td class="p-3 text-gray-600 text-xs border-b truncate max-w-[120px]" [title]="emp.jobTitle">{{ emp.jobTitle }}</td>
+              
+              @if (showSummaryColumns()) {
+                @let s = getYearlyStats(emp.id);
+                <td class="p-3 text-center border-b bg-emerald-50 text-emerald-700 font-black text-xs">{{ s.workAndMissions }}</td>
+                <td class="p-3 text-center border-b bg-blue-50 text-blue-700 font-black text-xs">{{ s.otherAllowances + s.holidayAllowance }}</td>
+                <td class="p-3 text-center border-b bg-yellow-50 text-yellow-800 font-black text-xs">{{ s.annualUsed }}</td>
+                <td class="p-3 text-center border-b bg-gray-50 text-slate-700 font-black text-xs">{{ s.sickAndInjury }}</td>
+                <td class="p-3 text-center border-b bg-red-50 text-red-700 font-black text-xs">{{ s.absentDays + s.absentWithPermission }}</td>
+              }
+
+              @for (day of daysInMonth(); track day.fullDateStr) {
+                @let status = getStatus(emp.id, day.fullDateStr);
+                @let isEditing = editingCell()?.empId === emp.id && editingCell()?.dateKey === day.fullDateStr;
+
+                <td class="p-0 border-b border-l border-gray-100 h-14 min-w-[45px]">
+                  @if (isEditing) {
+                     <select 
+                        class="w-full h-full text-[10px] bg-white border-none outline-none text-center font-black"
+                        (change)="handleStatusChange(emp.id, day.fullDateStr, $event)"
+                        (blur)="handleBlur()"
+                        autofocus
+                      >
+                        @for(opt of statusOptions; track opt.value) {
+                          <option [value]="opt.value" [selected]="status === opt.value">{{ opt.label }}</option>
+                        }
+                        <option value="_MANUAL_">يدوي...</option>
+                      </select>
+                  } @else {
+                     <div 
+                        (click)="startEditing(emp.id, day.fullDateStr)"
+                        [class]="'w-full h-full flex items-center justify-center text-[10px] font-black cursor-pointer transition-transform hover:scale-110 ' + getStatusClass(status)"
+                      >
+                         {{ status === 'rest' ? 'ر' : getStatusLabel(status).substring(0, 2) }}
+                      </div>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 p-3 flex items-center justify-between overflow-x-auto shrink-0">
+      <div class="flex gap-4">
+        @for(opt of statusOptions; track opt.value) {
+          <div class="flex items-center gap-2 px-3 py-1 bg-gray-50 rounded-lg border border-gray-100">
+            <div class="w-3 h-3 rounded-full {{ opt.colorClass }} border shadow-sm"></div>
+            <span class="text-[10px] font-bold text-slate-600 whitespace-nowrap">{{ opt.label }}</span>
+          </div>
+        }
+      </div>
+      <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-4">نظام تمام v3.0 • أبو عمر</div>
+    </footer>
+  }
+
+  @if (viewMode() === 'DETAILS' && selectedEmployee(); as emp) {
+    <div class="flex-1 overflow-auto p-8 bg-slate-100 custom-scrollbar">
+      <div class="max-w-6xl mx-auto space-y-8 animate-[fade-in_0.3s_ease-out]">
+        
+        <button (click)="backToList()" class="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-black transition">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+          العودة للجدول الرئيسي
+        </button>
+
+        <!-- Profile Card -->
+        <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-200">
+          <div class="h-48 bg-gradient-to-l from-blue-700 to-indigo-600 relative">
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_white_1px,_transparent_1px)] [background-size:24px_24px]"></div>
+            
+            <div class="absolute -bottom-20 right-12 flex items-end gap-8">
+              <div class="relative group">
+                <img [src]="emp.photoUrl || 'https://i.pravatar.cc/200?u='+emp.id" class="w-44 h-44 rounded-[2.5rem] object-cover border-8 border-white shadow-2xl transition-transform group-hover:scale-105">
+                <button class="absolute bottom-2 left-2 p-3 bg-blue-600 text-white rounded-2xl shadow-lg opacity-0 group-hover:opacity-100 transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg></button>
+              </div>
+              <div class="mb-6 space-y-1">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight">{{ emp.name }}</h2>
+                <div class="flex items-center gap-3 text-slate-400 font-bold">
+                  <span class="bg-blue-50 text-blue-600 px-4 py-1 rounded-full text-sm">{{ emp.jobTitle }}</span>
+                  <span>•</span>
+                  <span>كود: {{ emp.code }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-28 pb-12 px-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="space-y-6">
+              <div class="p-8 bg-slate-50 rounded-[2rem] border border-slate-100">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">المعلومات الشخصية</h3>
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center border-b border-slate-200/50 pb-3"><strong>تاريخ الميلاد</strong> <span class="font-bold text-slate-700">{{ emp.birthDate || 'غير محدد' }}</span></div>
+                  <div class="flex justify-between items-center border-b border-slate-200/50 pb-3"><strong>السن الحالي</strong> <span class="font-black text-blue-600 text-lg">{{ calculateAge(emp.birthDate) }} سنة</span></div>
+                  <div class="flex justify-between items-center"><strong>رقم الهاتف</strong> <span class="font-bold text-slate-700">{{ emp.phoneNumber || '-' }}</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="p-8 bg-slate-50 rounded-[2rem] border border-slate-100">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">المسار الوظيفي</h3>
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center border-b border-slate-200/50 pb-3"><strong>تاريخ التعيين</strong> <span class="font-bold text-slate-700">{{ emp.hireDate || 'غير محدد' }}</span></div>
+                  <div class="flex justify-between items-center border-b border-slate-200/50 pb-3"><strong>مدة الخدمة</strong> <span class="font-black text-emerald-600 text-lg">{{ calculateServiceDuration(emp.hireDate) }}</span></div>
+                  <div class="flex justify-between items-center"><strong>الوقت للتقاعد</strong> <span class="font-bold text-orange-600">{{ calculateTimeToRetirement(emp.birthDate) }}</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-8 bg-gradient-to-br from-slate-900 to-slate-800 rounded-[2rem] text-white shadow-2xl">
+              <div class="flex justify-between items-start mb-8">
+                <div>
+                  <h3 class="text-2xl font-black mb-1">الرصيد السنوي</h3>
+                  <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">إجازات لعام {{ currentDate().getFullYear() }}</p>
+                </div>
+                <div class="bg-blue-600 p-3 rounded-2xl"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white/10 p-4 rounded-2xl backdrop-blur-md">
+                  <div class="text-3xl font-black text-yellow-400">{{ getYearlyStats(emp.id).annualUsed }}</div>
+                  <div class="text-[10px] font-bold opacity-60">أيام مستهلكة</div>
+                </div>
+                <div class="bg-white/10 p-4 rounded-2xl backdrop-blur-md">
+                  <div class="text-3xl font-black text-emerald-400">{{ totalAnnualLeave - getYearlyStats(emp.id).annualUsed }}</div>
+                  <div class="text-[10px] font-bold opacity-60">رصيد متبقي</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="bg-white rounded-[2rem] shadow-xl p-10 border border-slate-200">
+          <div class="flex items-center justify-between mb-8">
+            <h3 class="text-2xl font-black text-slate-800">تحليل الحضور الشهري لعام {{ currentDate().getFullYear() }}</h3>
+            <button (click)="exportToExcel()" class="bg-blue-50 text-blue-600 px-6 py-2 rounded-xl font-bold hover:bg-blue-100 transition">تحميل تقرير كامل</button>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <table class="w-full text-center text-sm">
+              <thead class="bg-slate-50 text-slate-500 font-black text-[10px] uppercase">
+                <tr>
+                  <th class="p-4">الشهر</th>
+                  <th class="p-4">التمام</th>
+                  <th class="p-4">مأموريات</th>
+                  <th class="p-4">سنوي</th>
+                  <th class="p-4">مرضي</th>
+                  <th class="p-4">بدل عيد</th>
+                  <th class="p-4">بدلات</th>
+                  <th class="p-4">غياب</th>
+                  <th class="p-4">جزاءات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-bold text-slate-700">
+                @for (m of employeeYearlySummaryByMonth(); track m.monthName) {
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-4 font-black text-slate-900">{{ m.monthName }}</td>
+                    <td class="p-4">{{ m.work || '-' }}</td>
+                    <td class="p-4">{{ m.missions || '-' }}</td>
+                    <td class="p-4 text-yellow-600">{{ m.annual || '-' }}</td>
+                    <td class="p-4 text-slate-800">{{ m.sick || '-' }}</td>
+                    <td class="p-4 text-blue-600">{{ m.holidayAllowance || '-' }}</td>
+                    <td class="p-4 text-blue-500 font-medium">{{ m.allowances || '-' }}</td>
+                    <td class="p-4 text-red-600">{{ m.absent || '-' }}</td>
+                    <td class="p-4 text-red-800">{{ m.penalty || '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (viewMode() === 'CODE') {
+    <div class="flex-1 bg-slate-900 text-slate-300 p-8 flex flex-col overflow-hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-black text-white">الكود المصدري للمنصة</h2>
+        <div class="flex gap-4">
+          <button (click)="copyAllCode()" class="px-8 py-3 rounded-2xl font-black transition-all flex items-center gap-2" [class.bg-emerald-600]="isCopied()" [class.text-white]="isCopied()" [class.bg-white]="!isCopied()" [class.text-slate-900]="!isCopied()">
+            @if (isCopied()) { <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.052-.143z" clip-rule="evenodd" /></svg> تم النسخ! }
+            @else { <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 00-2 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg> نسخ كل الكود }
+          </button>
+          <button (click)="backToList()" class="p-3 hover:bg-white/10 rounded-2xl transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto bg-slate-800 rounded-[2rem] border border-slate-700 shadow-inner p-8 font-mono text-sm leading-relaxed" dir="ltr">
+        <pre><code class="text-blue-300">{{ allSourceCode() }}</code></pre>
+      </div>
+    </div>
+  }
+
+  <!-- Add/Edit Modal -->
+  @if (isModalOpen()) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md">
+      <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-xl overflow-hidden animate-[scale-in_0.2s_ease-out]">
+        <div class="px-8 py-6 border-b border-slate-100 bg-blue-600 flex justify-between items-center text-white">
+          <h3 class="text-2xl font-black">{{ modalMode() === 'ADD' ? 'إضافة سائق جديد' : 'تعديل البيانات' }}</h3>
+          <button (click)="closeModal()" class="hover:bg-white/20 p-2 rounded-xl transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        </div>
+        
+        <div class="p-10 space-y-6">
+          <div class="flex gap-6 items-start">
+            <div class="text-center space-y-3">
+              <img [src]="employeeForm().photoUrl || 'https://i.pravatar.cc/200'" class="w-32 h-32 rounded-[2.5rem] object-cover border-4 border-slate-100 shadow-xl">
+              <label class="block text-xs font-black text-blue-600 hover:underline cursor-pointer">
+                تغيير الصورة
+                <input type="file" class="hidden" (change)="onFileSelected($event)" accept="image/*">
+              </label>
+            </div>
+            <div class="flex-1 space-y-4">
+              <div class="space-y-1">
+                <label class="text-xs font-black text-slate-400 uppercase tracking-widest">الاسم الكامل</label>
+                <input [(ngModel)]="employeeForm().name" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-black text-slate-400 uppercase tracking-widest">الكود الوظيفي</label>
+                <input [(ngModel)]="employeeForm().code" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 font-mono font-black text-blue-600 focus:ring-4 focus:ring-blue-100 transition-all outline-none">
+              </div>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-6">
+            <div class="space-y-1">
+              <label class="text-xs font-black text-slate-400 uppercase tracking-widest">الوظيفة</label>
+              <input [(ngModel)]="employeeForm().jobTitle" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 font-bold text-slate-800 outline-none">
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-black text-slate-400 uppercase tracking-widest">القطاع</label>
+              <input [(ngModel)]="employeeForm().category" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 font-bold text-slate-800 outline-none">
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-black text-slate-400 uppercase tracking-widest">تاريخ الميلاد</label>
+              <input [(ngModel)]="employeeForm().birthDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 font-bold text-slate-800 outline-none">
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-black text-slate-400 uppercase tracking-widest">تاريخ التعيين</label>
+              <input [(ngModel)]="employeeForm().hireDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 font-bold text-slate-800 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="px-10 py-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-4">
+          <button (click)="closeModal()" class="px-8 py-3 text-slate-500 font-bold hover:bg-slate-200 rounded-2xl transition">إلغاء</button>
+          <button (click)="saveEmployee()" class="px-10 py-3 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-200 active:scale-95 transition-all">حفظ البيانات</button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
